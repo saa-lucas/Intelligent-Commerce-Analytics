@@ -1,4 +1,4 @@
-# Intelligent Commerce Analytics
+# Olist E-Commerce | Delivery Delays and Customer Ratings
 
 **Lucas Sá** · Python · PostgreSQL · Power BI
 
@@ -97,11 +97,13 @@ The HTML brief and embedded demo use fixed snapshots. Only the connected report 
 
 ### Validation
 
-The original [Linux run](evidence/pytest.txt) recorded 31 tests. A subsequent report structure check brought the suite to 32 tests, which passed on Linux. The Windows setup also passed 32 tests with PostgreSQL 19 before the layout update. The updated Power BI report refreshed against the local Windows database. See the [audit notes](docs/AUDITORIA.md) and [rebuild comparison](evidence/rebuild.txt).
+The 32 automated tests passed on Linux (PostgreSQL 16) and Windows (PostgreSQL 19) before the final layout update. They cover data integrity, business rules and report structure. After the update, I refreshed the connected report in Power BI Desktop on Windows.
+
+[Audit notes](docs/AUDITORIA.md) · [Rebuild comparison](evidence/rebuild.txt)
 
 ### Local build
 
-Use Python 3.12 and a dedicated PostgreSQL database. Linux testing used PostgreSQL 16. Windows testing used PostgreSQL 19. As a local administrator, run `psql -U postgres -d postgres -f scripts/create_database.sql` once. It prompts for two new passwords. Set up local libpq authentication through pgpass or a process environment. No cloud account or container required.
+Use Python 3.12 and a dedicated PostgreSQL database. As a local administrator, run `psql -U postgres -d postgres -f scripts/create_database.sql` once. It prompts for two new passwords. Set up local libpq authentication through pgpass or a process environment. No cloud account or container required.
 
 ```bash
 python3.12 -m venv .venv
@@ -119,10 +121,10 @@ Optional diagnostics in the dedicated database include `python scripts/compare.p
 
 ## Development notes
 
-I defined the project goals, reviewed design options, configured PostgreSQL on Windows and ran the pipeline and test suite. I also checked the report against the local database in Power BI Desktop and corrected an overlapping visual in the state tooltip.
+I defined the scope of the project and evaluated design options. On Windows, I configured PostgreSQL, ran the pipeline and tests, and verified the Power BI connection to the local database.
 
-I used ChatGPT and Codex to generate substantial parts of the Python pipeline, SQL, tests, Power BI definitions and documentation.
+I used ChatGPT and Codex extensively to generate Python code, SQL models, automated tests, Power BI report definitions and documentation.
 
 ## Data source and license
 
-Olist and collaborators, [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Download the archive from the source or let the pipeline fetch it. Git ignores data/. Derived data and visual summaries retain that license. Changes include type conversion, joins, ranking, filtering and aggregation. No affiliation or endorsement. Original code has no separate open-source license assigned pending the author's choice.
+Olist and collaborators, [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Download the archive from the source or let the pipeline fetch it. Git ignores data/. Derived data and visual summaries retain that license. Changes include type conversion, joins, ranking, filtering and aggregation. No affiliation or endorsement.
