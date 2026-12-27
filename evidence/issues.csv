@@ -1,0 +1,15 @@
+issue,n
+approval_after_shipping,1359
+arrival_before_shipping,23
+arrived_before_purchase,0
+delivered_missing_arrival,8
+delivered_no_rating,646
+extra_reviews,551
+missing_category,610
+missing_payment,1
+multi_seller,1278
+orders_multiple_reviews,547
+outside_reporting_window,6861
+payment_gap_over_cent,303
+review_before_arrival,4653
+unknown_translation,13

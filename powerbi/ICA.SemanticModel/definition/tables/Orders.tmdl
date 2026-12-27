@@ -1,0 +1,146 @@
+table Orders
+
+	measure 'Order Count' = COUNTROWS(Orders)
+		formatString: #,0
+
+	measure 'Delivered' = COUNT(Orders[gmv])
+		formatString: #,0
+
+	measure 'Gross Merchandise Value' = SUM(Orders[gmv])
+		formatString: R$ #,0.00
+
+	measure 'Average Order Value' = DIVIDE([Gross Merchandise Value],[Delivered])
+		formatString: R$ #,0.00
+
+	measure 'Timed' = COUNT(Orders[late])
+		formatString: #,0
+
+	measure 'Late Orders' = SUM(Orders[late])
+		formatString: #,0
+
+	measure 'Late Rate' = DIVIDE([Late Orders],[Timed])
+		formatString: 0.00%
+
+	measure 'On Time Rate' = IF([Timed]>0,1-[Late Rate])
+		formatString: 0.00%
+
+	measure 'Rated' = COUNT(Orders[negative])
+		formatString: #,0
+
+	measure 'Negative Reviews' = SUM(Orders[negative])
+		formatString: #,0
+
+	measure 'Negative Rate' = DIVIDE([Negative Reviews],[Rated])
+		formatString: 0.00%
+
+	measure 'Review Coverage' = DIVIDE([Rated],[Delivered])
+		formatString: 0.00%
+
+	measure 'Pre Delivery Answers' = CALCULATE([Rated],Orders[early_review]=TRUE())
+		formatString: #,0
+
+	measure 'Post Delivery Negative Rate' = CALCULATE([Negative Rate],Orders[early_review]==FALSE())
+		formatString: 0.00%
+
+	measure 'Median Days' = MEDIAN(Orders[delivery_days])
+		formatString: 0.0
+
+	measure 'P90 Days' = PERCENTILEX.INC(FILTER(Orders,NOT ISBLANK(Orders[delivery_days])),Orders[delivery_days],0.9)
+		formatString: 0.0
+
+	measure 'Prior GMV' = VAR Anchor = MIN('Calendar'[day]) RETURN IF(HASONEVALUE('Calendar'[period]),CALCULATE([Gross Merchandise Value],REMOVEFILTERS('Calendar'),DATESBETWEEN('Calendar'[day],EOMONTH(Anchor,-2)+1,EOMONTH(Anchor,-1))))
+		formatString: R$ #,0.00
+
+	measure 'GMV MoM' = VAR PreviousValue = [Prior GMV] RETURN IF(NOT ISBLANK([Gross Merchandise Value]),DIVIDE([Gross Merchandise Value]-PreviousValue,PreviousValue))
+		formatString: 0.00%
+
+	measure 'State Share' = DIVIDE([Gross Merchandise Value],CALCULATE([Gross Merchandise Value],ALLSELECTED(Geography[state])))
+		formatString: 0.00%
+
+	measure 'Market label' = SELECTEDVALUE(Geography[state], IF(ISFILTERED(Geography[state]), "Selected states", "Brazil"))
+
+	measure 'Scope label' = [Market label] & "    /    " & IF(HASONEVALUE('Calendar'[period]), FORMAT(MIN('Calendar'[day]),"MMM yyyy","en-US"), IF(ISFILTERED('Calendar'[period]), FORMAT(COUNTROWS(VALUES('Calendar'[period])),"0") & " selected months", "Jan 2017 to Jul 2018"))
+
+	measure 'State title' = "Destination    /    " & [Market label]
+
+	measure 'Monthly note' = VAR LastDay = MAX('Calendar'[day]) VAR NowGMV = CALCULATE([Gross Merchandise Value],FILTER(ALL('Calendar'),'Calendar'[day] > EOMONTH(LastDay,-1) && 'Calendar'[day] <= LastDay)) VAR PrevGMV = CALCULATE([Gross Merchandise Value],FILTER(ALL('Calendar'),'Calendar'[day] > EOMONTH(LastDay,-2) && 'Calendar'[day] <= EOMONTH(LastDay,-1))) RETURN FORMAT(LastDay,"MMM yyyy","en-US") & "    /    " & IF(ISBLANK(NowGMV),"No delivered orders",FORMAT(NowGMV,"R$ #,##0.00","pt-BR") & IF(PrevGMV > 0,"     ·     " & FORMAT(DIVIDE(NowGMV-PrevGMV,PrevGMV),"+0.0%;-0.0%;0.0%") & " vs prior month","     ·     No prior comparison"))
+
+	measure 'Review note' = IF([Rated]>0, FORMAT([Negative Rate],"0.00%") & " overall     /     " & IF(ISBLANK([Post Delivery Negative Rate]),"No reviews at or after delivery",FORMAT([Post Delivery Negative Rate],"0.00%") & " at or after delivery"),"No rated deliveries")
+
+	measure 'Detail note' = "Positive days indicate a delay. Negative days indicate early delivery."
+
+	measure 'Top sales' = VAR Leaders = TOPN(10,ALLSELECTED(Geography[state]),[Gross Merchandise Value],DESC,Geography[state],ASC) RETURN IF(CONTAINS(Leaders,Geography[state],SELECTEDVALUE(Geography[state])),[Gross Merchandise Value])
+		formatString: R$ #,0.00
+
+	measure 'Top delays' = VAR Leaders = TOPN(10,ALLSELECTED(Geography[state]),[Late Orders],DESC,Geography[state],ASC) RETURN IF(CONTAINS(Leaders,Geography[state],SELECTEDVALUE(Geography[state])),[Late Orders])
+		formatString: #,0
+
+	column order_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column day
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: day
+		formatString: yyyy-MM-dd
+
+	column state
+		dataType: string
+		summarizeBy: none
+		sourceColumn: state
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	column gmv
+		dataType: decimal
+		summarizeBy: none
+		sourceColumn: gmv
+
+	column late
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: late
+
+	column negative
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: negative
+
+	column delivery_days
+		dataType: double
+		summarizeBy: none
+		sourceColumn: delivery_days
+
+	column service
+		dataType: string
+		summarizeBy: none
+		sourceColumn: service
+
+	column score
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: score
+
+	column days_vs_promise
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: days_vs_promise
+
+	column early_review
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: early_review
+
+	partition Orders = m
+		mode: import
+		source =
+			let
+			    Source = PostgreSQL.Database("localhost:5432", "intelligent_commerce"),
+			    Result = Source{[Schema="analytics", Item="bi_orders"]}[Data]
+			in
+			    Result

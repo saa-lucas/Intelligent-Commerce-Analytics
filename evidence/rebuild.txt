@@ -1,0 +1,51 @@
+customers 99441
+geolocation 1000163
+order_items 112650
+order_payments 103886
+order_reviews 99224
+orders 99441
+products 32951
+sellers 3095
+translation 71
+01_stage.sql
+02_star.sql
+03_marts.sql
+04_controls.sql
+Passed run 1
+PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+checks.csv 781e124dabc0b34d07d8c2915f1573982ab92fa1b581970cadd347df0554073e
+issues.csv dcbd017765055225a3a61829919d4c7af9fd7a2a0b446a5d0eb2d8e022aa32e6
+monthly.csv bfe9496bd27b2c0275510cfe362115fa255350515bbb32d5ebe6dd2c4472b80c
+profile.csv f9f85364085ea70b585c34a6418ec043533bccbf1a8127f129d2f969461e079a
+states.csv acc27f0b4c1c2fa75bd73c8928a8bd70fa9da47a45a95a7d1a8fce45c305726f
+summary.csv aa77721f7320121aa94de5e8396aae216c8dec2b71434866df10a46ddb89ae60
+orders a5149a45b151c37acc6193c888638a458c50abff60c28e969a2a820b61185e41
+order_items c5a7650c6578738408bb5e175d05d12a1dcfaf8902d6c0590c950f0b88b0e594
+payments 5e5dbfccdec1229a262060cbaf0fceda83165224572da63c21f2c6b32c9f8f2a
+reviews ac5dafa67debacd8e7a26d76ea3abe82f4f4a8ea00e0981f5adf25498773dc8d
+customers 99441
+geolocation 1000163
+order_items 112650
+order_payments 103886
+order_reviews 99224
+orders 99441
+products 32951
+sellers 3095
+translation 71
+01_stage.sql
+02_star.sql
+03_marts.sql
+04_controls.sql
+Passed run 2
+PostgreSQL 16.2 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 10.2.1 20210130 (Red Hat 10.2.1-11), 64-bit
+checks.csv 781e124dabc0b34d07d8c2915f1573982ab92fa1b581970cadd347df0554073e
+issues.csv dcbd017765055225a3a61829919d4c7af9fd7a2a0b446a5d0eb2d8e022aa32e6
+monthly.csv bfe9496bd27b2c0275510cfe362115fa255350515bbb32d5ebe6dd2c4472b80c
+profile.csv f9f85364085ea70b585c34a6418ec043533bccbf1a8127f129d2f969461e079a
+states.csv acc27f0b4c1c2fa75bd73c8928a8bd70fa9da47a45a95a7d1a8fce45c305726f
+summary.csv aa77721f7320121aa94de5e8396aae216c8dec2b71434866df10a46ddb89ae60
+orders a5149a45b151c37acc6193c888638a458c50abff60c28e969a2a820b61185e41
+order_items c5a7650c6578738408bb5e175d05d12a1dcfaf8902d6c0590c950f0b88b0e594
+payments 5e5dbfccdec1229a262060cbaf0fceda83165224572da63c21f2c6b32c9f8f2a
+reviews ac5dafa67debacd8e7a26d76ea3abe82f4f4a8ea00e0981f5adf25498773dc8d
+PASS: two identical builds across four facts and CSV exports

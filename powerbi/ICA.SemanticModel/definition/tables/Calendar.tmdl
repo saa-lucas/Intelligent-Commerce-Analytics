@@ -1,0 +1,33 @@
+table Calendar
+
+	column day
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: day
+		formatString: yyyy-MM-dd
+
+	column period
+		dataType: string
+		summarizeBy: none
+		sourceColumn: period
+
+	column year
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: year
+
+	column MonthStart
+		dataType: dateTime
+		formatString: MMM yy
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+	partition Calendar = m
+		mode: import
+		source =
+			let
+			    Source = PostgreSQL.Database("localhost:5432", "intelligent_commerce"),
+			    Dates = Source{[Schema="analytics", Item="bi_dates"]}[Data],
+			    Result = Table.AddColumn(Dates, "MonthStart", each Date.StartOfMonth(Date.From([day])), type date)
+			in
+			    Result

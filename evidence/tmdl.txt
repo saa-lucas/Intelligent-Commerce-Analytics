@@ -1,0 +1,5 @@
+<class 'Microsoft.AnalysisServices.Tabular.TmdlSerializer'>
+Database 1600 relationships 2
+Orders 12 columns 19 measures 1 partitions
+Calendar 3 columns 0 measures 1 partitions
+Geography 1 columns 0 measures 1 partitions

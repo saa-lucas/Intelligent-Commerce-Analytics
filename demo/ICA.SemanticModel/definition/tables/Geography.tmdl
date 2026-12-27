@@ -1,0 +1,19 @@
+table Geography
+
+	column state
+		dataType: string
+		summarizeBy: none
+		sourceColumn: state
+
+	partition Geography = m
+		mode: import
+		source =
+			let
+			    Payload = Text.Combine({
+			        "H4sIANmhMGsA/y3OQQ6AIAxE0buw9hKASDRWG8qOcP9rSPpdvcVMJx0jxBzmtrhBQJ0UnVyc/XCKOfV1hIpUIJPuKJkmYEVPaE674AE2258xZjxonBuf9dWcH6N9Nvy+AAAA"
+			    }),
+			    Rows = Json.Document(Binary.Decompress(Binary.FromText(Payload, BinaryEncoding.Base64), Compression.GZip)),
+			    Data = Table.FromRows(Rows, {"state"}),
+			    Result = Table.TransformColumnTypes(Data, {{"state", type text}}, "en-US")
+			in
+			    Result

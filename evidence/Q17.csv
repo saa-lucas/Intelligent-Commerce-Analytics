@@ -1,0 +1,7 @@
+service,timing,rated,negatives,negative_pct
+Late,All,5993,3817,63.69
+Late,At or after,1702,342,20.09
+Late,Before,4291,3475,80.98
+On time,All,83237,7807,9.38
+On time,At or after,83061,7777,9.36
+On time,Before,176,30,17.05

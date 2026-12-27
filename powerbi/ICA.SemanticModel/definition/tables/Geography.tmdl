@@ -1,0 +1,15 @@
+table Geography
+
+	column state
+		dataType: string
+		summarizeBy: none
+		sourceColumn: state
+
+	partition Geography = m
+		mode: import
+		source =
+			let
+			    Source = PostgreSQL.Database("localhost:5432", "intelligent_commerce"),
+			    Result = Source{[Schema="analytics", Item="bi_states"]}[Data]
+			in
+			    Result

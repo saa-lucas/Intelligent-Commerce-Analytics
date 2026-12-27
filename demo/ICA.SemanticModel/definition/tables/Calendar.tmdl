@@ -1,0 +1,37 @@
+table Calendar
+
+	column day
+		dataType: dateTime
+		summarizeBy: none
+		sourceColumn: day
+		formatString: yyyy-MM-dd
+
+	column period
+		dataType: string
+		summarizeBy: none
+		sourceColumn: period
+
+	column year
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: year
+
+	column MonthStart
+		dataType: dateTime
+		formatString: MMM yy
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+	partition Calendar = m
+		mode: import
+		source =
+			let
+			    Payload = Text.Combine({
+			        "H4sIANmhMGsA/33aTapUWRSE0bnYVngR5/6ORZz/NKpsvHJbHhdkI5Ovt7jBhWR///6lH7m/feTfz5evnz++fP355cfXUcu6WA/Wk/VivVkf1lc1H6y0Cq1Cq9AqtAqtQqvQKrQqrUqr0qq0Kq1Kq9KqtCqtSqtFqwWrfhsL7aaWdbEerCfrxXqzPqyv6ljortJqLHRXaRVahVahVWgVWoVWpVVpNRa6q7QqrUqr0qq0KqzW3NHa1LIu1oP1ZL1Yb9aH9VUdO9pVWoVWY0e7SqvQKrQKrUKr0Kq0Kq1Kq7GjXaVVaVValValVWm1aLVgdcyFHpta1sV6sJ6sF+vN+rC+qmOhu0qr0Cq0GgvdVVqFVqFVaBValValVWlVWo2F7iqtSqvSqrQqrRaszrnBc1PLulgP1pP1Yr1ZH9ZXdWxwV2kVWoVWodXY4K7SKrQKrUKr0qq0Kq1Kq9JqbHBXaVValVal1aLVgtU1F3ptalkX68F6sl6sN+vD+qqOhe4qrUKr0Cq0Cq3GQneVVqFVaFValValVWlVWpVWY6G7SqvSqrRasLrnBu9NLetiPVhP1ov1Zn1YX9WxwV2lVWgVWoVWoVVoNTa4q7QKrUqr0qq0Kq1Kq9KqtBob3FValVaLVgtWz1zos6llXawH68l6sd6sD+urOha6q7QKrUKr0Cq0Cq1Cq7HQXaVVaVValValVWlVWpVWpdVY6K7SatFqweqdC303tayL9WA9WS/Wm/VhfVXHQneVVqFVaBVahVahVWgVWo2FbmppVVqVVqVVaVValValVWk1Frqp6+9W+Rgb/Pn8/VHLulgP1pP1Yr1ZH9ZX9dcGt5VWoVVoFVqFVqFVaBVahVa/NrittCqtSqvSqrQqrUqr0qq0+rXBbYXVvM/5+fz9Ucu6WA/Wk/VivVkf1ld1LHRXaRVahVahVWgVWoVWoVVoVVqNhe4qrUqr0qq0Kq1Kq9KqtFqwmhc4+f9dQeYFzrYu1oP1ZL1Yb9aH9VUdG9xVWo0N7iqtQqvQKrQKrUKr0Kq0Kq3GBneVVqVVaVValValVWm1aLX+ZvXzr57/Fvp8XtA9v9WyLtaD9WS9WG/Wh/VV/VzoXyqtQqvQKrQKrUKr0Cq0Cq1Kq8+F/qXSqrQqrUqr0qq0Kq1Kq0Wrz4Xu6q936PN5m/d7LetiPVhP1ov1Zn1YX9Wx0F2l1VjortIqtAqtQqvQKrQKrUqr0mosdFdpVVqVVqVVaVVYrbmjtallXawH68l6sd6sD+urOna0q7QKrcaOdpVWoVVoFVqFVqFVaVValVZjR7tKq9KqtCqtSqvSatFqweqYCz02tayL9WA9WS/Wm/VhfVXHQneVVqFVaDUWuqu0Cq1Cq9AqtCqtSqvSqrQaC91VWpVWpVVpVVotWJ1zg+emlnWxHqwn68V6sz6sr+rY4K7SKrQKrUKrscFdpVVoFVqFVqVVaVValVal1djgrtKqtCqtSqtFqwWray702tSyLtaD9WS9WG/Wh/VVHQvdVVqFVqFVaBVajYXuKq1Cq9CqtCqtSqvSqrQqrcZCd5VWpVVptWB1zw3em1rWxXqwnqwX6836sL6qY4O7SqvQKrQKrUKr0GpscFdpFVqVVqVVaVValValVWk1NrirtCqtFq3Wn1Y//gFESo0on0MAAA=="
+			    }),
+			    Rows = Json.Document(Binary.Decompress(Binary.FromText(Payload, BinaryEncoding.Base64), Compression.GZip)),
+			    Data = Table.FromRows(Rows, {"day", "period", "year"}),
+			    Typed = Table.TransformColumnTypes(Data, {{"day", type date}, {"period", type text}, {"year", Int64.Type}}, "en-US"),
+			    Result = Table.AddColumn(Typed, "MonthStart", each Date.StartOfMonth([day]), type date)
+			in
+			    Result

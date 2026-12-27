@@ -1,0 +1,40 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- ./.venv/bin/python
+cachedir: .pytest_cache
+rootdir: .
+configfile: pyproject.toml
+collecting ... collected 31 items
+
+tests/test_ica.py::test_pinned_sources PASSED                            [  3%]
+tests/test_ica.py::test_corrupt_archive PASSED                           [  6%]
+tests/test_ica.py::test_controls PASSED                                  [  9%]
+tests/test_ica.py::test_snapshot PASSED                                  [ 12%]
+tests/test_ica.py::test_rating_rule PASSED                               [ 16%]
+tests/test_ica.py::test_missing_arrival PASSED                           [ 19%]
+tests/test_ica.py::test_same_day PASSED                                  [ 22%]
+tests/test_ica.py::test_independent_gmv PASSED                           [ 25%]
+tests/test_ica.py::test_model PASSED                                     [ 29%]
+tests/test_ica.py::test_geometry PASSED                                  [ 32%]
+tests/test_ica.py::test_query[Q01] PASSED                                [ 35%]
+tests/test_ica.py::test_query[Q02] PASSED                                [ 38%]
+tests/test_ica.py::test_query[Q03] PASSED                                [ 41%]
+tests/test_ica.py::test_query[Q04] PASSED                                [ 45%]
+tests/test_ica.py::test_query[Q05] PASSED                                [ 48%]
+tests/test_ica.py::test_query[Q06] PASSED                                [ 51%]
+tests/test_ica.py::test_query[Q07] PASSED                                [ 54%]
+tests/test_ica.py::test_query[Q08] PASSED                                [ 58%]
+tests/test_ica.py::test_query[Q09] PASSED                                [ 61%]
+tests/test_ica.py::test_query[Q10] PASSED                                [ 64%]
+tests/test_ica.py::test_query[Q11] PASSED                                [ 67%]
+tests/test_ica.py::test_query[Q12] PASSED                                [ 70%]
+tests/test_ica.py::test_query[Q13] PASSED                                [ 74%]
+tests/test_ica.py::test_query[Q14] PASSED                                [ 77%]
+tests/test_ica.py::test_query[Q15] PASSED                                [ 80%]
+tests/test_ica.py::test_query[Q16] PASSED                                [ 83%]
+tests/test_ica.py::test_query[Q17] PASSED                                [ 87%]
+tests/test_ica.py::test_query[Q18] PASSED                                [ 90%]
+tests/test_ica.py::test_query[Q19] PASSED                                [ 93%]
+tests/test_ica.py::test_query[Q20] PASSED                                [ 96%]
+tests/test_ica.py::test_coverage PASSED                                  [100%]
+
+============================== 31 passed in 2.59s ==============================

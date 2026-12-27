@@ -1,0 +1,7 @@
+relationship OrdersDate
+	fromColumn: Orders.day
+	toColumn: Calendar.day
+
+relationship OrdersState
+	fromColumn: Orders.state
+	toColumn: Geography.state

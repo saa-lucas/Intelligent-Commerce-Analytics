@@ -1,0 +1,2 @@
+PASS Chromium 131.0.6778.0 1440 px | both pages, 19 months, totals, no page overflow or JS errors
+PASS Chromium 131.0.6778.0 390 px | both pages, 19 months, totals, no page overflow or JS errors
