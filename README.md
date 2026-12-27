@@ -1,43 +1,20 @@
 # Intelligent Commerce Analytics
 
-**Lucas Sá** · Brazilian e-commerce · January 2017 to July 2018
+**Lucas Sá** · Python · PostgreSQL · Power BI
 
-![Python](https://img.shields.io/badge/Python-3.12-006B5C) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%20%7C%2019-112F2C) ![Power BI](https://img.shields.io/badge/Power%20BI-Desktop-006B5C)
+I used Olist's Brazilian e-commerce data to study delivery delays and customer ratings. Of the 5,993 late orders with a review, **4,291 had already been rated before the package arrived**. That timing changes how I interpret the customer satisfaction figures.
 
-**Where should a delivery team investigate delays first?** São Paulo had 79 more late orders than Rio de Janeiro. But for every 100 deliveries with a recorded arrival time, about 13 were late in Rio and only 4 in São Paulo.
+[SQL analysis](sql/questions.sql) · [Metric definitions](docs/MODEL.md) · [Run the project](#reproducibility)
 
-I used Olist's order and review data to explore two decisions. Where should a team investigate missed delivery promises? And which reviews describe the experience after the order arrived?
+## Dashboard preview
 
-[Executive memo](docs/EXECUTIVE.md) · [SQL queries](sql/questions.sql) · [Metric definitions](docs/MODEL.md) · [Run locally](#run-locally)
-
-## Delivery reliability
-
-![Power BI report showing monthly late deliveries, low ratings and the ten states with the most late orders](docs/images/delivery-reviews.png)
-
-| Destination | Late orders | Deliveries with arrival times | Late rate |
-|---|---:|---:|---:|
-| São Paulo | 1,532 | 37,235 | 4.11% |
-| Rio de Janeiro | 1,453 | 11,587 | 12.54% |
-
-The [state breakdown](evidence/states.csv) points to two priorities. São Paulo had the larger support workload if each late order required follow-up. Between these two states, I would investigate Rio's shipping routes and promised delivery times first. The data shows where promises were missed, but it cannot explain why.
-
-### When did customers leave a review?
-
-Of the 5,993 rated orders that arrived late, **4,291 had a review submitted before delivery**. That matters when interpreting low ratings.
-
-| Reviews of late orders | One or two stars | Total ratings | Share |
-|---|---:|---:|---:|
-| Before arrival | 3,475 | 4,291 | 80.98% |
-| At or after arrival | 342 | 1,702 | 20.09% |
-| All responses | 3,817 | 5,993 | 63.69% |
-
-I would track early reviews as a signal of frustration while customers wait. For feedback on completed deliveries, I would use the second row. These [groups](evidence/Q17.csv) contain different orders, so the gap does not measure a change in opinion.
-
-## Sales overview
+### Sales overview
 
 ![Power BI sales overview with monthly merchandise value, order totals and state rankings](docs/images/sales-overview.png)
 
-Across [92,580 orders](evidence/summary.csv), the 89,860 delivered orders accounted for **BRL 12.34 million** in merchandise, excluding freight. Eight lacked an arrival timestamp, leaving 89,852 for the delivery analysis. Of those, 6,138 arrived late (6.83%).
+### Delivery and reviews
+
+![Power BI report showing monthly late deliveries, low ratings and the ten states with the most late orders](docs/images/delivery-reviews.png)
 
 <details>
 <summary>Order detail · inspect individual delivery outcomes and ratings</summary>
@@ -55,7 +32,32 @@ The export shows the national totals with no single state selected.
 <img src="docs/images/state-snapshot.png" width="480" alt="Brazil totals for eligible deliveries, late orders, late rate and low ratings">
 </details>
 
-## From nine CSV files to one row per order
+## Business context
+
+The report covers 92,580 purchases made from January 2017 through July 2018. For a team monitoring delivery performance, a low rating can refer to a shipment still in transit. I separated reviews by submission time to see how often customers had received their orders when they answered.
+
+## Key findings
+
+### Reviews of late orders
+
+| Reviews of late orders | One or two stars | Total ratings | Share |
+|---|---:|---:|---:|
+| Before arrival | 3,475 | 4,291 | 80.98% |
+| At or after arrival | 342 | 1,702 | 20.09% |
+| All responses | 3,817 | 5,993 | 63.69% |
+
+The headline figure of 63.69% combines two groups. For feedback submitted once the package had arrived, the relevant figure is **342 out of 1,702**, or **20.09%**. I would report both groups separately. The [review data](evidence/Q17.csv) cannot tell us how the same customer would have rated the order at a different time.
+
+### Delivery performance by destination
+
+| Destination | Late orders | Deliveries with arrival times | Late rate |
+|---|---:|---:|---:|
+| São Paulo | 1,532 | 37,235 | 4.11% |
+| Rio de Janeiro | 1,453 | 11,587 | 12.54% |
+
+São Paulo had 79 more late orders than Rio de Janeiro, yet Rio's [late rate](evidence/states.csv) was about three times as high. I would use counts to estimate follow-up volume and rates to compare delivery reliability.
+
+## Data architecture
 
 An order can have several items and several payments. Joining both tables directly would repeat amounts. The [SQL model](sql/02_star.sql) aggregates each separately before joining to orders. It keeps the review history and selects the latest response for reporting.
 
@@ -72,7 +74,14 @@ flowchart LR
     E --> H[SQL exports]
 ```
 
-## Run locally
+## Methodology
+
+- **Sales.** The [sales total](evidence/summary.csv) of BRL 12,342,450.49 sums item prices for 89,860 delivered orders and excludes freight.
+- **Delays.** A delivery counts as late when its arrival date falls after the promised date. Eight deliveries lacked an arrival timestamp. Of the 89,852 measurable deliveries, 6,138 were late (6.83%).
+- **Reviews.** Each rated order contributes its latest response. I compared the answer timestamp with the recorded arrival time. A response at the exact time of arrival belongs to the second group.
+- **Limitations.** Customers choose whether and when to respond. The records do not identify what prompted a low score. Orders near the end of the reporting window may have incomplete follow-up.
+
+## Reproducibility
 
 Download and extract the repository before opening a report. The Power BI projects depend on their adjacent folders.
 
@@ -86,11 +95,11 @@ The HTML brief and embedded demo use fixed snapshots. Only the connected report 
 
 [Windows setup guide](docs/WINDOWS.md) · [Preview the HTML brief](evidence/overview.png)
 
-## Validation
+### Validation
 
 The original [Linux run](evidence/pytest.txt) recorded 31 tests. A subsequent report structure check brought the suite to 32 tests, which passed on Linux. The Windows setup also passed 32 tests with PostgreSQL 19 before the layout update. The updated Power BI report refreshed against the local Windows database. See the [audit notes](docs/AUDITORIA.md) and [rebuild comparison](evidence/rebuild.txt).
 
-## Reproduce from a checkout
+### Local build
 
 Use Python 3.12 and a dedicated PostgreSQL database. Linux testing used PostgreSQL 16. Windows testing used PostgreSQL 19. As a local administrator, run `psql -U postgres -d postgres -f scripts/create_database.sql` once. It prompts for two new passwords. Set up local libpq authentication through pgpass or a process environment. No cloud account or container required.
 
@@ -108,10 +117,12 @@ Run from this directory. Environment variables override .env. **Rebuild replaces
 
 Optional diagnostics in the dedicated database include `python scripts/compare.py --rebuild-twice`, `python scripts/rollback.py --test-rollback` and `python scripts/validate_report.py` (requires Microsoft schema access). The editable installation keeps SQL and source metadata relative to the checkout.
 
-## AI-assisted development
+## Development notes
 
-ChatGPT and Codex generated substantial portions of the pipeline, SQL, tests, report definitions and documentation. I defined the project goals, reviewed design alternatives, configured PostgreSQL on Windows, ran the pipeline and tests, and checked the connected report in Power BI Desktop.
+I defined the project goals, reviewed design options, configured PostgreSQL on Windows and ran the pipeline and test suite. I also checked the report against the local database in Power BI Desktop and corrected an overlapping visual in the state tooltip.
 
-## Data and attribution
+I used ChatGPT and Codex to generate substantial parts of the Python pipeline, SQL, tests, Power BI definitions and documentation.
 
-Source: Olist and collaborators, [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Download the archive from the source or let the pipeline fetch it. Git ignores data/. Derived data and visual summaries retain that license. Changes include type conversion, joins, ranking, filtering and aggregation. No affiliation or endorsement. Original code has no separate open-source license assigned pending the author's choice.
+## Data source and license
+
+Olist and collaborators, [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Download the archive from the source or let the pipeline fetch it. Git ignores data/. Derived data and visual summaries retain that license. Changes include type conversion, joins, ranking, filtering and aggregation. No affiliation or endorsement. Original code has no separate open-source license assigned pending the author's choice.
