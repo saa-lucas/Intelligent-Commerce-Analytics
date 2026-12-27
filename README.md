@@ -1,12 +1,78 @@
 # Intelligent Commerce Analytics
 
-**Lucas Sá** · Python · PostgreSQL · SQL · Power BI
+**Lucas Sá** · Brazilian e-commerce · January 2017 to July 2018
 
-São Paulo recorded more late deliveries than Rio de Janeiro. **Rio’s late delivery rate was three times as high.** Which state should the operations team investigate first?
+![Python](https://img.shields.io/badge/Python-3.12-006B5C) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%20%7C%2019-112F2C) ![Power BI](https://img.shields.io/badge/Power%20BI-Desktop-006B5C)
 
-[Executive memo](docs/EXECUTIVE.md) · [SQL analysis](sql/questions.sql) · [Metric definitions](docs/MODEL.md) · [Windows setup](docs/WINDOWS.md)
+**Where should a delivery team investigate delays first?** São Paulo had 79 more late orders than Rio de Janeiro. But for every 100 deliveries with a recorded arrival time, about 13 were late in Rio and only 4 in São Paulo.
 
-## Explore the project
+I used Olist's order and review data to explore two decisions. Where should a team investigate missed delivery promises? And which reviews describe the experience after the order arrived?
+
+[Executive memo](docs/EXECUTIVE.md) · [SQL queries](sql/questions.sql) · [Metric definitions](docs/MODEL.md) · [Run locally](#run-locally)
+
+## Delivery reliability
+
+![Power BI report showing monthly late deliveries, low ratings and the ten states with the most late orders](docs/images/delivery-reviews.png)
+
+| Destination | Late orders | Deliveries with arrival times | Late rate |
+|---|---:|---:|---:|
+| São Paulo | 1,532 | 37,235 | 4.11% |
+| Rio de Janeiro | 1,453 | 11,587 | 12.54% |
+
+The [state breakdown](evidence/states.csv) points to two priorities. São Paulo had the larger support workload if each late order required follow-up. Between these two states, I would investigate Rio's shipping routes and promised delivery times first. The data shows where promises were missed, but it cannot explain why.
+
+### When did customers leave a review?
+
+Of the 5,993 rated orders that arrived late, **4,291 had a review submitted before delivery**. That matters when interpreting low ratings.
+
+| Reviews of late orders | One or two stars | Total ratings | Share |
+|---|---:|---:|---:|
+| Before arrival | 3,475 | 4,291 | 80.98% |
+| At or after arrival | 342 | 1,702 | 20.09% |
+| All responses | 3,817 | 5,993 | 63.69% |
+
+I would track early reviews as a signal of frustration while customers wait. For feedback on completed deliveries, I would use the second row. These [groups](evidence/Q17.csv) contain different orders, so the gap does not measure a change in opinion.
+
+## Sales overview
+
+![Power BI sales overview with monthly merchandise value, order totals and state rankings](docs/images/sales-overview.png)
+
+Across [92,580 orders](evidence/summary.csv), the 89,860 delivered orders accounted for **BRL 12.34 million** in merchandise, excluding freight. Eight lacked an arrival timestamp, leaving 89,852 for the delivery analysis. Of those, 6,138 arrived late (6.83%).
+
+<details>
+<summary>Order detail · inspect individual delivery outcomes and ratings</summary>
+
+![Order detail showing days relative to the promised date, star ratings and early reviews](docs/images/order-detail.png)
+
+Positive values in “Days vs promise” indicate a late arrival. Negative values indicate an early arrival.
+</details>
+
+<details>
+<summary>State snapshot · Power BI tooltip</summary>
+
+The export shows the national totals with no single state selected.
+
+<img src="docs/images/state-snapshot.png" width="480" alt="Brazil totals for eligible deliveries, late orders, late rate and low ratings">
+</details>
+
+## From nine CSV files to one row per order
+
+An order can have several items and several payments. Joining both tables directly would repeat amounts. The [SQL model](sql/02_star.sql) aggregates each separately before joining to orders. It keeps the review history and selects the latest response for reporting.
+
+The [Python pipeline](src/ica/pipeline.py) verifies file hashes and loads PostgreSQL. [Reconciliation checks](sql/04_controls.sql) run before the transaction commits.
+
+```mermaid
+flowchart LR
+    A[Olist CSVs] --> B[Python loader]
+    B --> C[PostgreSQL]
+    C --> D{Checks pass?}
+    D -->|Yes| E[Commit]
+    D -->|No| F[Rollback]
+    E --> G[Power BI]
+    E --> H[SQL exports]
+```
+
+## Run locally
 
 Download and extract the repository before opening a report. The Power BI projects depend on their adjacent folders.
 
@@ -18,55 +84,11 @@ Download and extract the repository before opening a report. The Power BI projec
 
 The HTML brief and embedded demo use fixed snapshots. Only the connected report reads the local warehouse.
 
-![Executive view of the offline HTML brief](evidence/overview.png)
-
-## Case study
-
-### Situation
-
-The Olist dataset separates orders, products, payments and reviews across nine CSV files. Joining individual items directly to payments can count a sale multiple times.
-
-### Task
-
-Compare delivery reliability across destinations and investigate how review timing affects estimates of customer dissatisfaction. The analysis covers purchases from January 2017 through July 2018.
-
-### Action
-
-The [Python pipeline](src/ica/pipeline.py) checks source hashes and loads PostgreSQL. The [dimensional model](sql/02_star.sql) aggregates items and payments separately before joining them to orders. It preserves review history and selects the latest response for reporting. [Quality checks](sql/04_controls.sql) run before the transaction commits.
-
-### Results
-
-| Destination | Late orders | Eligible deliveries | Late rate |
-|---|---:|---:|---:|
-| São Paulo | 1,532 | 37,235 | 4.11% |
-| Rio de Janeiro | 1,453 | 11,587 | 12.54% |
-
-Start by examining promised lead times and shipping routes in Rio. Use São Paulo’s higher volume to estimate the workload for customer support. These [historical rates](evidence/states.csv) cannot identify the cause of delays.
-
-**Review timing matters.** Among late orders, 63.69% of all ratings were one or two stars. That share was 20.09% among responses submitted at or after delivery. The groups differ in composition, so the comparison cannot establish a causal effect. [Inspect the denominators](evidence/Q17.csv).
-
-The [summary](evidence/summary.csv) includes 92,580 orders and 89,860 deliveries, representing BRL 12,342,450.49 in merchandise excluding freight. Eight deliveries lacked arrival timestamps. The resulting late rate was 6.83% across 89,852 eligible deliveries.
+[Windows setup guide](docs/WINDOWS.md) · [Preview the HTML brief](evidence/overview.png)
 
 ## Validation
 
 The original [Linux run](evidence/pytest.txt) recorded 31 tests. A subsequent report structure check brought the suite to 32 tests, which passed on Linux. The Windows setup also passed 32 tests with PostgreSQL 19 before the layout update. The updated Power BI report refreshed against the local Windows database. See the [audit notes](docs/AUDITORIA.md) and [rebuild comparison](evidence/rebuild.txt).
-
-## Architecture
-
-```mermaid
-flowchart TD
-    A["Olist archive"] --> B["Python SHA-256 and COPY"]
-    B --> C["raw · text"]
-    C --> D["staging · types and ranking"]
-    D --> E["dw · dimensions and facts"]
-    E --> F["analytics · orders and aggregates"]
-    C --> G["Reconciliation"]
-    F --> G
-    G --> H["Commit or rollback"]
-    H --> I["Power BI import"]
-    H --> J["SQL evidence exports"]
-    B --> K["audit · runs and files"]
-```
 
 ## Reproduce from a checkout
 
